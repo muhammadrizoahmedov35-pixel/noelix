@@ -19,7 +19,33 @@ export function makePlayer(name){return {name,stage:1,stars:15,wins:0,shield:0,p
 export function splitWords(category){return words[category].split(' ').map((word,i)=>{const a=Array.from(word.toUpperCase());const n=Math.max(1,Math.floor(a.length/2));return {id:i,word,head:a.slice(0,n).join(''),tail:a.slice(n).join('')}})}
 export function correctCount(pairs,placements){return Object.entries(placements).filter(([s,o])=>Number(s)<30&&pairs[Number(s)]?.tail===pairs[Number(o)]?.tail).length}
 export function cosmicTypes(seed){return shuffle([...Array(70).fill('safe'),...Array(3).fill('severe'),...Array(5).fill('back1'),...Array(7).fill('back2'),...Array(10).fill('bonus1'),...Array(4).fill('bonus2'),'goal'],rng(seed))}
-export function maze(seed,n=13){const r=rng(seed),grid=Array.from({length:n},()=>Array(n).fill(1));grid[1][1]=0;const stack=[[1,1]];while(stack.length){let [x,z]=stack.at(-1),d=shuffle([[2,0],[-2,0],[0,2],[0,-2]],r).find(([dx,dz])=>x+dx>0&&z+dz>0&&x+dx<n-1&&z+dz<n-1&&grid[z+dz][x+dx]);if(!d){stack.pop();continue}let [dx,dz]=d;grid[z+dz/2][x+dx/2]=0;grid[z+dz][x+dx]=0;stack.push([x+dx,z+dz])}const mid=Math.floor(n/2)%2?Math.floor(n/2):Math.floor(n/2)-1,goal=[mid,mid],cells=[];for(let z=1;z<n-1;z++)for(let x=1;x<n-1;x++)if(!grid[z][x]&&(x!==1||z!==1)&&(x!==goal[0]||z!==goal[1]))cells.push([x,z]);return {grid,goal,cells:shuffle(cells,r)}}
+// A perfect maze with the central goal attached last as a single-entry room.
+export function maze(seed,n=15,attempt=0){
+ let state=(seed+Math.imul(attempt+1,0x9e3779b9))>>>0;
+ const r=()=>{state=(state+0x6d2b79f5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};
+ const grid=Array.from({length:n},()=>Array(n).fill(1));
+ const mid=Math.floor(n/2)%2?Math.floor(n/2):Math.floor(n/2)-1,goal=[mid,mid],start=[1,1];
+ const dirs=[[2,0],[-2,0],[0,2],[0,-2]],steps=[[1,0],[-1,0],[0,1],[0,-1]];
+ const isGoal=(x,z)=>x===mid&&z===mid;
+ grid[1][1]=0;grid[0][1]=0;const stack=[start];
+ while(stack.length){const [x,z]=stack.at(-1),d=shuffle(dirs,r).find(([dx,dz])=>x+dx>0&&z+dz>0&&x+dx<n-1&&z+dz<n-1&&!isGoal(x+dx,z+dz)&&grid[z+dz][x+dx]===1);
+ if(!d){stack.pop();continue}const [dx,dz]=d;grid[z+dz/2][x+dx/2]=0;grid[z+dz][x+dx]=0;stack.push([x+dx,z+dz])}
+ const [dx,dz]=shuffle(dirs,r).find(([dx,dz])=>grid[mid+dz]?.[mid+dx]===0);
+ grid[mid][mid]=0;grid[mid+dz/2][mid+dx/2]=0;
+ const key=(x,z)=>x+','+z,parents=new Map([[key(...start),null]]),queue=[start];
+ for(let i=0;i<queue.length;i++){const [x,z]=queue[i];for(const [dx,dz] of steps){const a=x+dx,b=z+dz,k=key(a,b);if(grid[b]?.[a]===0&&!parents.has(k)){parents.set(k,key(x,z));queue.push([a,b])}}}
+ const safe=new Set();for(let k=key(...goal);k!==null;k=parents.get(k))safe.add(k);
+ const cells=queue.filter(([x,z])=>z>0&&!isGoal(x,z)&&!(x===1&&z===1));
+ const degree=(x,z)=>steps.filter(([dx,dz])=>grid[z+dz]?.[x+dx]===0).length;
+ // Avoid the only route to the tree. Place hazards on three distinct wrong-turn corridors.
+ const dead=shuffle(cells.filter(([x,z])=>!safe.has(key(x,z))&&degree(x,z)===1),r);
+ const other=shuffle(cells.filter(([x,z])=>!safe.has(key(x,z))&&degree(x,z)!==1),r);
+ if(dead.length<3&&attempt<100)return maze(seed,n,attempt+1);
+ const hazards=[...dead,...other].slice(0,3);
+ const reserved=new Set(hazards.map(v=>key(...v)));
+ const bonuses=shuffle(cells.filter(([x,z])=>!reserved.has(key(x,z))),r).slice(0,4);
+ return {grid,goal,start,hazards,bonuses,cells:shuffle(cells,r),safe:[...safe]};
+}
 export function protectionPrice(type){return [0,5,10,15][type]??0}
 export function applyNpcRaid(p,status,choice){if(status!=='open'){addStars(p,-1);return {ok:false,restart:p.stars===0}}if(choice==='destroy')return {ok:true,complete:false};p.parts.push(['Archa','O‘yinchoqlar','Yulduz'][p.parts.length]);if(p.parts.length===3){p.wins++;p.parts=[];return {ok:true,complete:true}}return {ok:true,complete:false}}
 
