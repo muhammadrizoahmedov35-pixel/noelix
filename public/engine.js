@@ -80,13 +80,13 @@ export class Renderer{
  project(p){if(!this.eye)return null;const v=sub(p,this.eye),dot=a=>a.reduce((s,n,i)=>s+n*v[i],0),z=dot(this.forward);if(z<.13)return null;return{x:(.5+dot(this.right)*this.zoom/z/this.aspect*.5)*this.w,y:(.5-dot(this.up)*this.zoom/z*.5)*this.h,z}}
 }
 // Irregular needle boughs, with articulated branches instead of stacked regular cones.
-export function fir(m,x,y,z,h=5,r=1.6,snow=true,detail=false){
+export function fir(m,x,y,z,h=5,r=1.6,snow=true,detail=false,tint=0){
  m.cone(x,y,z,r*.12,h*.88,'#674630',10,r*.018,0,1);
  const tiers=detail?13:8,n=detail?26:14;
  for(let j=0;j<tiers;j++){let t=j/tiers,cy=y+h*(.08+t*.84),rad=r*Math.pow(1-t,.80),th=h*(.12+(1-t)*.07),phase=j*2.39;
  const ring=(k,k2)=>{let a=k*2*Math.PI/n+phase,rr=rad*(.83+.12*Math.sin(k*2.7+j)+.08*Math.sin(k*5.2+j*3)),scale=[.25,1,.70,.08][k2],lift=[-.12,0,.49,1][k2];return[x+Math.cos(a)*rr*scale,cy+th*lift+Math.sin(k*3.1+j)*th*.11,z+Math.sin(a)*rr*scale]};
- for(let k=0;k<n;k++){for(let q=0;q<3;q++){let col=['#234d34','#356447','#477950'][(k+j+q)%3];m.quad(ring(k,q),ring(k+1,q),ring(k+1,q+1),ring(k,q+1),col,2)}
- if(detail){let a=k*2*Math.PI/n+phase,end=ring(k,1);m.branch([x,cy+th*.65,z],end,rad*.045,rad*.006,'#58482e',1,5);for(let l=0;l<3;l++){let f=.56+l*.15,base=[x+Math.cos(a)*rad*f,cy+th*.16,z+Math.sin(a)*rad*f];let spread=a+(l%2?.38:-.38),end2=[base[0]+Math.cos(spread)*rad*.26,base[1]+th*.18,base[2]+Math.sin(spread)*rad*.26];m.branch(base,end2,rad*.032,0,'#456f45',2,5);const v=sub(end2,base);for(let n=0;n<11;n++){let frac=(n+.5)/11,tip=base.map((v0,k)=>v0+v[k]*frac),side=n%2?1:-1,ang=spread+side*(.66+.16*Math.sin(n*2)),len=rad*(.105-.035*frac);let p=[tip[0]+Math.cos(ang)*len,tip[1]+rad*.025*(1+(n%3)),tip[2]+Math.sin(ang)*len],q=[tip[0]+Math.cos(spread+1.57)*rad*.009,tip[1]+rad*.005,tip[2]+Math.sin(spread+1.57)*rad*.009];m.tri(tip,q,p,['#315b3b','#46734b','#568352'][n%3],2)}}}
+ for(let k=0;k<n;k++){for(let q=0;q<3;q++){let col=[['#234d34','#356447','#477950'],['#687b89','#b9c9d4','#e5edf0'],['#8e631c','#c89a38','#f5d477']][tint][(k+j+q)%3];m.quad(ring(k,q),ring(k+1,q),ring(k+1,q+1),ring(k,q+1),col,2)}
+ if(detail){let a=k*2*Math.PI/n+phase,end=ring(k,1);m.branch([x,cy+th*.65,z],end,rad*.045,rad*.006,'#58482e',1,5);for(let l=0;l<3;l++){let f=.56+l*.15,base=[x+Math.cos(a)*rad*f,cy+th*.16,z+Math.sin(a)*rad*f];let spread=a+(l%2?.38:-.38),end2=[base[0]+Math.cos(spread)*rad*.26,base[1]+th*.18,base[2]+Math.sin(spread)*rad*.26];m.branch(base,end2,rad*.032,0,['#456f45','#b9c9d4','#d4ad52'][tint],2,5);const v=sub(end2,base);for(let n=0;n<11;n++){let frac=(n+.5)/11,tip=base.map((v0,k)=>v0+v[k]*frac),side=n%2?1:-1,ang=spread+side*(.66+.16*Math.sin(n*2)),len=rad*(.105-.035*frac);let p=[tip[0]+Math.cos(ang)*len,tip[1]+rad*.025*(1+(n%3)),tip[2]+Math.sin(ang)*len],q=[tip[0]+Math.cos(spread+1.57)*rad*.009,tip[1]+rad*.005,tip[2]+Math.sin(spread+1.57)*rad*.009];m.tri(tip,q,p,[['#315b3b','#46734b','#568352'],['#6d8795','#c1d3df','#eef5f8'],['#a77b2b','#dfb74a','#f7db89']][tint][n%3],2)}}}
  if(snow&&(k+j)%3!==0){let a=ring(k,2),b=ring(k+1,2),c=ring(k+1,3),d=ring(k,3);for(let p of [a,b,c,d])p[1]+=.035;m.quad(a,b,c,d,'#d7e5e9',3)}}
  }
 }
@@ -100,12 +100,12 @@ export function house(m,x,z,w=4,h=3){
  roof(0,'#46525a',4);roof(.12,'#e2eef0',3);m.box(x+w*.23,h+.9,z+.3,.56,1.35,.56,'#9b735d',4);m.box(x+w*.23,h+2.25,z+.3,.66,.15,.66,'#e2eaf0',3);
  for(let k=0;k<4;k++)m.box(x,.03+k*.08,z-w*.55-k*.13,1.4,.12,.43,'#87969b',4)
 }
-export function ornament(m,x,y,z,type=0,scale=1,lit=false){
- const colors=['#d43d45','#dabb69','#539cbd','#8d477f','#dcb35b','#d8eaf3'],c=lit?'#ffe5a0':colors[type%6],s=scale,mat=lit?6:5;
+export function ornament(m,x,y,z,type=0,scale=1,lit=false,tint=0){
+ const colors=['#d43d45','#dabb69','#539cbd','#8d477f','#dcb35b','#d8eaf3','#218ca4','#ec9455','#579e64','#9b4146','#b78dcb','#a9dce6','#ad78bc','#edce85','#6da6a3','#478cb3','#d7dbe3','#a9b8ed'],c=tint===2?['#b97d25','#e1b54e','#f7db87'][Math.floor(type/6)%3]:tint===1?['#9aaab9','#dce9ef','#b3c9ce'][Math.floor(type/6)%3]:colors[type%18],s=scale,mat=lit?6:5;
  if(type%6===1)m.star(x,y,z,.27*s,c,mat);
  else if(type%6===3){m.box(x,y-.18*s,z,.38*s,.36*s,.38*s,c,0);m.box(x,y-.18*s,z,.07*s,.365*s,.42*s,'#edc16e',5);m.box(x,y+.18*s,z,.42*s,.025*s,.075*s,'#edc16e',5);m.ellipsoid(x-.09*s,y+.22*s,z,.12*s,.06*s,.035*s,'#efc263',12,5);m.ellipsoid(x+.09*s,y+.22*s,z,.12*s,.06*s,.035*s,'#efc263',12,5)}
  else if(type%6===4){m.cone(x,y-.19*s,z,.22*s,.1*s,c,22,.17*s,0,mat);m.cone(x,y-.09*s,z,.17*s,.29*s,c,22,.06*s,0,mat);m.sphere(x,y-.21*s,z,.065*s,'#4e3822',10,5)}
  else if(type%6===5){for(let i=0;i<6;i++){let a=i*Math.PI/3,b=[x+Math.cos(a)*.23*s,y+Math.sin(a)*.23*s,z];m.branch([x,y,z],b,.025*s,.022*s,c,mat,5);for(const d of [-.6,.6])m.branch([x+Math.cos(a)*.12*s,y+Math.sin(a)*.12*s,z],[x+Math.cos(a+d)*.21*s,y+Math.sin(a+d)*.21*s,z],.02*s,.012*s,c,mat,5)}}
- else if(type%6===2){for(let k=0;k<15;k++){let a=k*Math.PI*2/15;m.sphere(x+Math.cos(a)*.17*s,y+Math.sin(a)*.17*s,z,.069*s,'#356d42',8,2)}for(let k=0;k<4;k++){let a=k*Math.PI*.5;m.sphere(x+Math.cos(a)*.17*s,y+Math.sin(a)*.17*s,z-.055*s,.045*s,'#bc3d41',10,mat)}}
+ else if(type%6===2){for(let k=0;k<15;k++){let a=k*Math.PI*2/15;m.sphere(x+Math.cos(a)*.17*s,y+Math.sin(a)*.17*s,z,.069*s,tint?c:['#356d42','#597d37','#42786f'][Math.floor(type/6)%3],8,2)}for(let k=0;k<4;k++){let a=k*Math.PI*.5;m.sphere(x+Math.cos(a)*.17*s,y+Math.sin(a)*.17*s,z-.055*s,.045*s,tint?c:['#bc3d41','#e6c45c','#d7e6ea'][Math.floor(type/6)%3],10,mat)}}
  else{m.sphere(x,y,z,.21*s,c,22,mat);m.cone(x,y+.19*s,z,.065*s,.065*s,'#d9b866',12,.06*s,0,5)}
 }

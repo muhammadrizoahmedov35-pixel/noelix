@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101f2a"><title>Noelix — Qish sarguzashti</title><link rel="stylesheet" href="style.css?v=3"></head>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101f2a"><title>Noelix — Qish sarguzashti</title><link rel="stylesheet" href="style.css?v=4"></head>
 <body><main id="game">
 <canvas id="world" aria-label="Uch o‘lchamli o‘yin sahnasi"></canvas><canvas id="snow" aria-hidden="true"></canvas>
 <div id="marks" aria-label="Sahna buyumlari"></div>
@@ -7,27 +7,15 @@
 <div class="identity"><span id="avatar" class="avatar" aria-hidden="true"></span><div><strong id="nick"></strong><small id="rank"></small></div></div>
 <div class="objective"><div id="phase"></div><strong id="goal"></strong></div>
 <div class="clock"><small>VAQT</small><strong id="timer">05:00</strong></div>
-<div class="starcard"><div><span>✦ Zaxira</span><strong id="balance">15 / 20</strong></div><div id="stars"></div></div>
+<div class="starcard"><div><span>✦ Zaxira</span><strong id="balance">15</strong></div><div id="stars"></div></div>
 </header>
 <div id="toast" role="status"></div>
 <section id="start" class="cover">
-<div class="intro"><span class="kicker">QISHKI SARGUZASHT</span><h1>Noelix</h1><p>Beshta sinov. Bitta sehrli archa.</p><form id="startForm"><label for="nickname">Taxallusingiz</label><input id="nickname" maxlength="24" placeholder="Taxallus" required autocomplete="nickname"><button class="primary" type="submit">O‘yinni boshla <span>→</span></button></form><button id="resume" class="secondary" hidden>Davom etish</button><small>Taxallusingizdan foydalaning; shaxsiy ma’lumot kiritmang.</small></div>
+<div class="intro"><span class="kicker">QISHKI SARGUZASHT</span><h1>Noelix</h1><p>Uch daraja. Uchta sehrli archa.</p><form id="startForm"><label for="nickname">Taxallusingiz</label><input id="nickname" maxlength="24" placeholder="Taxallus" required autocomplete="nickname"><button class="primary" type="submit">O‘yinni boshla <span>→</span></button></form><button id="resume" class="secondary" hidden>Davom etish</button><small>Taxallusingizdan foydalaning; shaxsiy ma’lumot kiritmang.</small></div>
 <div class="intro-foot">Platforma muallifi: <a href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener">KomilovaM ✦</a></div>
 </section>
-<div id="toolbar" hidden><button id="camera" aria-label="Kamerani almashtirish">◉ <span>Ko‘z</span></button><button id="day" aria-label="Tun va kunni almashtirish">☾ <span>Tun</span></button><button id="sound" aria-label="Ovozni almashtirish">♫</button><button id="crouch" hidden aria-label="Egilish">Egilish</button><button id="quality" aria-label="Grafika sifati">O‘rta</button><button id="help" aria-label="Yordam">?</button></div>
-<div id="controls" hidden><div class="dpad"><button data-move="forward" aria-label="Oldinga">▲</button><button data-move="left" aria-label="Chapga">◀</button><button data-move="back" aria-label="Orqaga">▼</button><button data-move="right" aria-label="O‘ngga">▶</button></div><div class="lookpad"><button data-move="turnL" aria-label="Chapga qarash">↶</button><button data-move="turnR" aria-label="O‘ngga qarash">↷</button><button id="interact" class="primary">Olish</button></div></div>
-<section id="hiddenRoom" hidden aria-label="Yashirin buyumlar xonasi">
- <div class="room-top"><div><strong id="roomName">Xona</strong><small>Bezaklarni topib bosing</small></div><div class="room-tools"><button id="roomSound" aria-label="Ovoz">♫</button><button id="roomHelp" aria-label="Yordam">?</button></div></div>
- <div id="roomViewport" tabindex="0" aria-label="Tasvirni kattalashtiring va siljiting">
-  <div id="roomPlane"><img id="roomArt" alt="Buyumlarga to‘la qishki xona" draggable="false"><div id="roomTargets"></div></div>
-  <div id="roomLoading"><span id="roomLoadingText">Xona yuklanmoqda…</span><button id="roomRetry" hidden>Qayta urinish</button></div>
- </div>
- <div class="room-zoom"><div class="room-count"><strong id="roomCount">0/30</strong><span>topildi</span></div><div class="room-zoom-buttons"><button id="roomMinus" aria-label="Kichraytirish">−</button><button id="roomReset" aria-label="Butun xonani ko‘rsatish"><span id="roomZoomLevel">100%</span></button><button id="roomPlus" aria-label="Kattalashtirish">+</button></div></div>
- <div class="room-progress"><span id="roomProgress"></span></div>
- <div class="room-inventory"><button id="roomEarlier" aria-label="Oldingi bezaklar">‹</button><div id="roomList" aria-label="Qidiriladigan 30 ta bezak"></div><button id="roomLater" aria-label="Keyingi bezaklar">›</button></div>
-</section>
-<div id="inventory" hidden><div class="tray-head"><strong id="trayTitle">Bezaklar</strong><span>Sudrang yoki tanlab, shoxga bosing</span></div><div id="tray"></div><div class="tray-actions"><button id="trayPrev" aria-label="Oldingi bezaklar">‹</button><button id="trayNext" aria-label="Keyingi bezaklar">›</button><button id="rotateL">↶ Aylantir</button><button id="rotateR">Aylantir ↷</button><button id="clear">Tozalash</button><button id="png" class="primary">PNG saqlash</button></div></div>
-<div id="raidtools" hidden><button id="shield">🛡 Himoya</button><button id="online">Onlayn bellashuv</button><button id="leader">Reyting</button><button id="newVillage">Yangi qishloq</button></div>
+<div id="toolbar" hidden><button id="day" aria-label="Tun va kunni almashtirish">☾ <span>Tun</span></button><button id="quality" aria-label="Grafika sifati">O‘rta</button><button id="gallery">PDF</button><button id="help" aria-label="Yordam">?</button></div>
+<div id="gestureHint" hidden>Chapda yuring · O‘ngda qarang</div><div id="inventory" hidden><div class="tray-head"><strong id="trayTitle">Bezaklar</strong><span>Sudrang yoki tanlab, shoxga bosing</span></div><div id="tray"></div><div class="tray-actions"><button id="trayPrev" aria-label="Oldingi bezaklar">‹</button><button id="trayNext" aria-label="Keyingi bezaklar">›</button><button id="clear">Tozalash</button><button id="png" class="primary">PNG saqlash</button></div></div>
 <div id="modal" class="cover" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalKicker" class="kicker"></div><h2 id="modalTitle"></h2><p id="modalText"></p><div id="modalBody"></div><div id="modalActions"></div></section></div>
 <footer id="credit" hidden>Platforma muallifi: <a href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener">KomilovaM ✦</a></footer>
-</main><script type="module" src="game.js?v=3"></script></body></html>
+</main><script type="module" src="game.js?v=4"></script></body></html>
